@@ -1,0 +1,11 @@
+{
+    "name": "Linimasa",
+    "alias": "linimasa",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Linimasa\\Providers\\LinimasaServiceProvider"
+    ],
+    "files": []
+}

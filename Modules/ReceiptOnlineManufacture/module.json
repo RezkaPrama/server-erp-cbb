@@ -1,0 +1,11 @@
+{
+    "name": "ReceiptOnlineManufacture",
+    "alias": "receiptonlinemanufacture",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ReceiptOnlineManufacture\\Providers\\ReceiptOnlineManufactureServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,11 @@
+{
+    "name": "WorkOrders",
+    "alias": "workorders",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\WorkOrders\\Providers\\WorkOrdersServiceProvider"
+    ],
+    "files": []
+}

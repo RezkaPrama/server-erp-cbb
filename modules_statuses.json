@@ -1,0 +1,18 @@
+{
+    "Purchase": true,
+    "PurchaseReturn": true,
+    "ReceiptManualInventory": true,
+    "SendManualInventory": true,
+    "SendReturnInventory": true,
+    "ReceiptReturnInventory": true,
+    "PlanManufakture": true,
+    "WorkOrders": true,
+    "StockOpname": true,
+    "Linimasa": true,
+    "ManajemenRak": true,
+    "SalesOrder": true,
+    "SendOnlineManufacture": true,
+    "ReceiptOnlineManufacture": true,
+    "PlanManufaktureB": true,
+    "MPS": true
+}

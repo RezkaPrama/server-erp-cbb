@@ -1,0 +1,11 @@
+{
+    "name": "SendOnlineManufacture",
+    "alias": "sendonlinemanufacture",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SendOnlineManufacture\\Providers\\SendOnlineManufactureServiceProvider"
+    ],
+    "files": []
+}

@@ -1,0 +1,440 @@
+@extends('layouts.app')
+@section('title')Penagihan @endsection
+@section('subtitle')Daftar Tagihan Aktif @endsection
+@section('menuUtama')Crm @endsection
+@section('menuItem')Penagihan @endsection
+
+@push('styles')
+<link rel="stylesheet" href="https://cdn.datatables.net/1.10.25/css/dataTables.bootstrap4.min.css">
+<style>
+    #active-bills-table {
+        width: 100% !important;
+    }
+
+    #active-bills-table th,
+    #active-bills-table td {
+        min-width: 70px !important;
+        /* Force minimum width */
+        white-space: nowrap !important;
+        /* Prevent text wrapping */
+    }
+
+    /* Specific columns that need different widths */
+    #active-bills-table th:nth-child(1),
+    #active-bills-table td:nth-child(1) {
+        min-width: 50px !important;
+        /* Index column */
+    }
+
+    #active-bills-table th:nth-child(2),
+    #active-bills-table td:nth-child(2) {
+        min-width: 60px !important;
+        /* Action column */
+    }
+
+    /* For larger columns like customer name */
+    #active-bills-table th:nth-child(7),
+    #active-bills-table td:nth-child(7) {
+        min-width: 150px !important;
+        /* Customer name column */
+    }
+
+    /* Ensure horizontal scrolling container is wide enough */
+    .dataTables_scrollBody {
+        overflow-x: auto !important;
+        width: 100% !important;
+    }
+
+</style>
+
+@endpush
+
+@section('content')
+
+<div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+
+    <!--begin::Toolbar-->
+    @include('partials.toolbar')
+    <!--end::Toolbar-->
+
+    <!--begin::Post-->
+    <div class="post d-flex flex-column-fluid" id="kt_post">
+        <!--begin::Container-->
+        <div id="kt_content_container" class="container-xxl">
+            <!--begin::Card-->
+            <div class="card shadow-lg">
+                <!--begin::Card header-->
+                <div class="card-header border-0 pt-6">
+                    <div class="card-title">
+                        <div class="d-flex align-items-center position-relative my-1">
+                            <span class="svg-icon svg-icon-1 position-absolute ms-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <rect opacity="0.5" x="17.0365" y="15.1223" width="8.15546" height="2" rx="1" transform="rotate(45 17.0365 15.1223)" fill="currentColor"></rect>
+                                    <path d="M11 19C6.55556 19 3 15.4444 3 11C3 6.55556 6.55556 3 11 3C15.4444 3 19 6.55556 19 11C19 15.4444 15.4444 19 11 19ZM11 5C7.53333 5 5 7.53333 5 11C5 14.4667 7.53333 17 11 17C14.4667 17 17 14.4667 17 11C17 7.53333 14.4667 5 11 5Z" fill="currentColor"></path>
+                                </svg>
+                            </span>
+                            <input type="text" data-kt-filter="search" class="form-control form-control-solid w-250px ps-14" placeholder="Cari" />
+                        </div>
+                        <div id="kt_datatable_example_1_export" class="d-none"></div>
+                    </div>
+
+                    <!--begin::Card toolbar-->
+                    <div class="card-toolbar">
+                        <!--begin::Toolbar-->
+                        <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
+                            <!--begin::Add user-->
+                            @can('listSend.create')
+                                <a href="{{ route('activeBills.create') }}" class="btn btn-sm btn-primary">
+                                    <span class="svg-icon svg-icon-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                            <rect opacity="0.5" x="11.364" y="20.364" width="16" height="2" rx="1" transform="rotate(-90 11.364 20.364)" fill="currentColor"></rect>
+                                            <rect x="4.36396" y="11.364" width="16" height="2" rx="1" fill="currentColor"></rect>
+                                        </svg>
+                                    </span>
+                                    Tambah Piutang Aktif
+                                </a>
+                                @endcan
+
+                            <!--end::Add user-->
+                        </div>
+                        <!--end::Toolbar-->
+
+                    </div>
+                    <!--end::Card toolbar-->
+                </div>
+                <!--end::Card header-->
+
+                <div class="card-body py-4">
+                    <table class="table table-striped table-row-bordered gy-5 gs-7 border rounded w-100" id="active-bills-table">
+                        {{-- <thead class="thead-dark">
+                            <tr class="bg-dark text-white"> --}}
+                        <thead>
+                            <tr class="text-start text-muted fw-bolder fs-7 gs-0">
+                                <th class="text-center">#</th>
+                                <th class="text-center">Action</th>
+
+                                <th class="text-center">No Faktur</th>
+                                <th class="text-center">Nama Pelanggan</th>
+                                <th class="text-center">Cabang</th>
+                                <th class="text-center">PIC Penagihan</th>
+                                <th class="text-center">Total</th>
+                                <th class="text-center">Piutang</th>
+                                <th class="text-center">Due Date</th>
+                                <th class="text-center">Aging</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Priority</th>
+                            </tr>
+                        </thead>
+                    </table>
+
+                </div>
+
+            </div>
+            <!--end::Card-->
+        </div>
+        <!--end::Container-->
+    </div>
+    <!--end::Post-->
+</div>
+
+@endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        "use strict";
+
+        var KTDatatablesButtons = function() {
+            // Shared variables
+            var table;
+            var datatable;
+
+            const initDatatable = function() {
+                datatable = $('#active-bills-table').DataTable({
+                    processing: true
+                    , serverSide: true
+                    , scrollX: true
+                    , ajax: "{{ route('activeBills.index') }}"
+                    , columnDefs: [{
+                            targets: 0, // No Faktur column 
+                            width: '80px'
+                        }
+                        , {
+                            targets: '_all', // Applies to all columns
+                            width: '120px'
+                        }
+                    ]
+                    , columns: [{
+                            data: 'DT_RowIndex'
+                            , name: 'DT_RowIndex'
+                            , orderable: false
+                            , searchable: false
+                            , className: 'text-center'
+                            , render: function(data, type, row, meta) {
+                                return meta.row + 1; // This will show 1-based index
+                            }
+                        }
+                        , {
+                            data: 'action'
+                            , name: 'action'
+                            , orderable: false
+                            , searchable: false
+                        }
+                        , {
+                            data: 'no_faktur'
+                            , name: 'no_faktur'
+                            , className: 'text-center'
+                        }
+                        , {
+                            data: 'nama_pelanggan'
+                            , name: 'nama_pelanggan'
+                            , className: 'text-center'
+                        }
+                        , {
+                            data: 'cabang'
+                            , name: 'cabang'
+                            , className: 'text-center'
+                        }
+                        , {
+                            data: 'pic_penagihan'
+                            , name: 'pic_penagihan'
+                            , className: 'text-center'
+                        }
+                        , {
+                            data: 'total_rupiah'
+                            , name: 'total_rupiah'
+                            , className: 'text-center'
+                            , render: function(data) {
+                                return data;
+                            }
+                        }
+                        , {
+                            data: 'piutang_rupiah'
+                            , name: 'piutang_rupiah'
+                            , className: 'text-center'
+                            , render: function(data) {
+                                return data;
+                            }
+                        }
+                        , {
+                            data: 'duedate_formatted'
+                            , name: 'duedate_formatted'
+                            , className: 'text-center'
+                            , render: function(data) {
+                                return data;
+                            }
+                        }
+                        , {
+                            data: 'aging'
+                            , name: 'aging'
+                            , className: 'text-center'
+                            , render: function(data) {
+                                return data;
+                            }
+                        }
+                        , {
+                            data: 'status'
+                            , name: 'status'
+                            , className: 'text-center'
+                            , render: function(data) {
+                                return data;
+                            }
+                        }
+                        , {
+                            data: 'priority'
+                            , name: 'priority'
+                            , className: 'text-center'
+                            , render: function(data) {
+                                return data;
+                            }
+                        }
+                    , ]
+                    , "info": false
+                    , 'order': []
+                    , 'pageLength': 10
+                , });
+
+                datatable.on('draw', function() {
+                    KTMenu.createInstances();
+                    handleDeleteRows();
+                });
+            }
+
+            // Hook export buttons
+            const exportButtons = () => {
+                const documentTitle = 'Customers Report';
+                var buttons = new $.fn.dataTable.Buttons(table, {
+                    buttons: [{
+                            extend: 'copyHtml5'
+                            , title: documentTitle
+                        }
+                        , {
+                            extend: 'excelHtml5'
+                            , title: documentTitle
+                        }
+                        , {
+                            extend: 'csvHtml5'
+                            , title: documentTitle
+                        }
+                        , {
+                            extend: 'pdfHtml5'
+                            , title: documentTitle
+                        }
+                    ]
+                }).container().appendTo($('#active-bills-table_export'));
+
+                const exportButtons = document.querySelectorAll('#active-bills-table_export_menu [data-kt-export]');
+                exportButtons.forEach(exportButton => {
+                    exportButton.addEventListener('click', e => {
+                        e.preventDefault();
+                        const exportValue = e.target.getAttribute('data-kt-export');
+                        const target = document.querySelector('.dt-buttons .buttons-' + exportValue);
+                        target.click();
+                    });
+                });
+            }
+
+            // Search Datatable
+            const handleSearchDatatable = () => {
+                const filterSearch = document.querySelector('[data-kt-filter="search"]');
+                filterSearch.addEventListener('keyup', function(e) {
+                    datatable.search(e.target.value).draw();
+                });
+            }
+
+            // Delete handler
+            // Modifikasi handleDeleteRows pada KTDatatablesButtons
+            const handleDeleteRows = () => {
+                document.querySelectorAll('[data-kt-customer-table-filter="delete_row"]').forEach(element => {
+                    element.addEventListener('click', e => {
+                        e.preventDefault();
+
+                        const customerId = element.getAttribute('data-id');
+                        const token = element.getAttribute('data-token');
+
+                        Swal.fire({
+                            text: "Apakah Anda yakin akan menghapus pelanggan ini?"
+                            , icon: "warning"
+                            , showCancelButton: true
+                            , buttonsStyling: false
+                            , confirmButtonText: "Yes, delete!"
+                            , cancelButtonText: "No, cancel"
+                            , customClass: {
+                                confirmButton: "btn fw-bold btn-danger"
+                                , cancelButton: "btn fw-bold btn-active-light-primary"
+                            }
+                        }).then(function(result) {
+                            if (result.value) {
+                                // Show loading indication
+                                element.setAttribute('disabled', 'disabled');
+
+                                // Create form element
+                                const form = document.createElement('form');
+                                form.method = 'POST';
+                                form.action = `/admin/listSend/${customerId}`;
+
+                                // Add CSRF token
+                                const csrfInput = document.createElement('input');
+                                csrfInput.type = 'hidden';
+                                csrfInput.name = '_token';
+                                csrfInput.value = token;
+                                form.appendChild(csrfInput);
+
+                                // Add method override
+                                const methodInput = document.createElement('input');
+                                methodInput.type = 'hidden';
+                                methodInput.name = '_method';
+                                methodInput.value = 'DELETE';
+                                form.appendChild(methodInput);
+
+                                // Add form to document and submit
+                                document.body.appendChild(form);
+
+                                // Submit form using fetch
+                                fetch(form.action, {
+                                        method: 'POST'
+                                        , body: new FormData(form)
+                                        , headers: {
+                                            'Accept': 'application/json'
+                                        }
+                                    })
+                                    .then(response => response.json())
+                                    .then(data => {
+                                        // Remove loading indication
+                                        element.removeAttribute('disabled');
+
+                                        if (data.success) {
+                                            Swal.fire({
+                                                text: data.message || "Customer has been deleted!"
+                                                , icon: "success"
+                                                , buttonsStyling: false
+                                                , confirmButtonText: "Ok, got it!"
+                                                , customClass: {
+                                                    confirmButton: "btn fw-bold btn-primary"
+                                                }
+                                            }).then(function() {
+                                                // Refresh datatable
+                                                datatable.ajax.reload();
+                                            });
+                                        } else {
+                                            Swal.fire({
+                                                text: data.message || "Failed to delete customer!"
+                                                , icon: "error"
+                                                , buttonsStyling: false
+                                                , confirmButtonText: "Ok, got it!"
+                                                , customClass: {
+                                                    confirmButton: "btn fw-bold btn-primary"
+                                                }
+                                            });
+                                        }
+                                    })
+                                    .catch(error => {
+                                        // Remove loading indication
+                                        element.removeAttribute('disabled');
+
+                                        console.error('Error:', error);
+                                        Swal.fire({
+                                            text: "An error occurred while deleting the customer!"
+                                            , icon: "error"
+                                            , buttonsStyling: false
+                                            , confirmButtonText: "Ok, got it!"
+                                            , customClass: {
+                                                confirmButton: "btn fw-bold btn-primary"
+                                            }
+                                        });
+                                    })
+                                    .finally(() => {
+                                        // Clean up the form
+                                        document.body.removeChild(form);
+                                    });
+                            }
+                        });
+                    });
+                });
+            };
+
+            // Public methods
+            return {
+                init: function() {
+                    table = document.querySelector('#active-bills-table');
+
+                    if (!table) {
+                        return;
+                    }
+
+                    initDatatable();
+                    exportButtons();
+                    handleSearchDatatable();
+                    handleDeleteRows();
+                }
+            };
+        }();
+
+        // On document ready
+        KTUtil.onDOMContentLoaded(function() {
+            KTDatatablesButtons.init();
+        });
+    });
+
+</script>
+@endpush

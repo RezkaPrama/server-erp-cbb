@@ -1,0 +1,11 @@
+{
+    "name": "ManajemenRak",
+    "alias": "manajemenrak",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ManajemenRak\\Providers\\ManajemenRakServiceProvider"
+    ],
+    "files": []
+}

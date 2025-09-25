@@ -1,0 +1,11 @@
+{
+    "name": "PlanManufaktureB",
+    "alias": "planmanufaktureb",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\PlanManufaktureB\\Providers\\PlanManufaktureBServiceProvider"
+    ],
+    "files": []
+}

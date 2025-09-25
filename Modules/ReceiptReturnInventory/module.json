@@ -1,0 +1,11 @@
+{
+    "name": "ReceiptReturnInventory",
+    "alias": "receiptreturninventory",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ReceiptReturnInventory\\Providers\\ReceiptReturnInventoryServiceProvider"
+    ],
+    "files": []
+}

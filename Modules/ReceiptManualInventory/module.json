@@ -1,0 +1,11 @@
+{
+    "name": "ReceiptManualInventory",
+    "alias": "receiptmanualinventory",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ReceiptManualInventory\\Providers\\ReceiptManualInventoryServiceProvider"
+    ],
+    "files": []
+}

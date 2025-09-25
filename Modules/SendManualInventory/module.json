@@ -1,0 +1,11 @@
+{
+    "name": "SendManualInventory",
+    "alias": "sendmanualinventory",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SendManualInventory\\Providers\\SendManualInventoryServiceProvider"
+    ],
+    "files": []
+}

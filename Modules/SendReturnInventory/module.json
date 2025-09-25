@@ -1,0 +1,11 @@
+{
+    "name": "SendReturnInventory",
+    "alias": "sendreturninventory",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\SendReturnInventory\\Providers\\SendReturnInventoryServiceProvider"
+    ],
+    "files": []
+}

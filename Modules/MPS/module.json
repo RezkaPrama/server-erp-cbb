@@ -1,0 +1,11 @@
+{
+    "name": "MPS",
+    "alias": "mps",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\MPS\\Providers\\MPSServiceProvider"
+    ],
+    "files": []
+}

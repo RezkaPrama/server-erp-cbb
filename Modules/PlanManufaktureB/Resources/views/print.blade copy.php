@@ -1,0 +1,886 @@
+@extends('layouts.app')
+@section('title')Perencanaan Produksi @endsection
+@section('subtitle')List Perencanaan Produksi @endsection
+@section('menuUtama')Manufaktur @endsection
+@section('menuItem')Perencanaan Produksi @endsection
+
+@section('styles')
+<link rel="stylesheet" href="https://cdn.datatables.net/1.10.25/css/dataTables.bootstrap4.min.css">
+@endsection
+
+@section('content')
+
+<div class="content d-flex flex-column flex-column-fluid" id="kt_content">
+
+    <!--begin::Toolbar-->
+    @include('partials.toolbar')
+    <!--end::Toolbar-->
+
+    <!--begin::Post-->
+    <div class="post d-flex flex-column-fluid" id="kt_post">
+        <!--begin::Container-->
+        <div id="kt_content_container" class="container-xxl">
+            <!--begin::Card-->
+            <div class="card shadow-lg">
+                <!--begin::Card header-->
+                <div class="card-header border-0 pt-6">
+                    <div class="card-title">
+                        <div class="d-flex align-items-center position-relative my-1">
+                            <span class="svg-icon svg-icon-1 position-absolute ms-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                    <rect opacity="0.5" x="17.0365" y="15.1223" width="8.15546" height="2" rx="1" transform="rotate(45 17.0365 15.1223)" fill="currentColor"></rect>
+                                    <path d="M11 19C6.55556 19 3 15.4444 3 11C3 6.55556 6.55556 3 11 3C15.4444 3 19 6.55556 19 11C19 15.4444 15.4444 19 11 19ZM11 5C7.53333 5 5 7.53333 5 11C5 14.4667 7.53333 17 11 17C14.4667 17 17 14.4667 17 11C17 7.53333 14.4667 5 11 5Z" fill="currentColor"></path>
+                                </svg>
+                            </span>
+                            <input type="text" data-kt-filter="search" class="form-control form-control-solid w-250px ps-14" placeholder="Cari" />
+                        </div>
+                        <div id="kt_datatable_example_1_export" class="d-none"></div>
+                    </div>
+
+                    <!--begin::Card toolbar-->
+                    <div class="card-toolbar">
+                        <!--begin::Toolbar-->
+                        <div class="d-flex justify-content-end" data-kt-user-table-toolbar="base">
+                            <!--begin::Add user-->
+                            @can('perencanaan manufaktur.create')
+                            <a href="{{ route('planmanufaktureB.create') }}" class="btn btn-primary">
+                                <span class="svg-icon svg-icon-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <rect opacity="0.5" x="11.364" y="20.364" width="16" height="2" rx="1" transform="rotate(-90 11.364 20.364)" fill="currentColor" />
+                                        <rect x="4.36396" y="11.364" width="16" height="2" rx="1" fill="currentColor" />
+                                    </svg>
+                                </span>Pengajuan SPK
+                            </a>
+                            @endcan
+                            <!--end::Add user-->
+                        </div>
+                        <!--end::Toolbar-->
+                        
+                        <!--begin::Group actions untuk bulk operations-->
+                        <div class="d-flex justify-content-end align-items-center d-none" data-kt-user-table-toolbar="selected">
+                            <div class="fw-bolder me-5">
+                                <span class="me-2" data-kt-user-table-select="selected_count"></span>Selected
+                            </div>
+                            <button type="button" class="btn btn-success me-3" data-kt-user-table-select="bulk_approve">
+                                <span class="svg-icon svg-icon-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M9 12L11 14L15 10" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                </span>
+                                Approve yang Dipilih
+                            </button>
+                            <button type="button" class="btn btn-danger me-3" data-kt-user-table-select="bulk_reject">
+                                <span class="svg-icon svg-icon-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M15 9L9 15M9 9L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+                                    </svg>
+                                </span>
+                                Reject yang Dipilih
+                            </button>
+                            <button type="button" class="btn btn-info me-3" data-kt-user-table-select="bulk_print">
+                                <span class="svg-icon svg-icon-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+                                        <path d="M6 9V2H18V9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M6 18H4C2.9 18 2 17.1 2 16V11C2 9.9 2.9 9 4 9H20C21.1 9 22 9.9 22 11V16C22 17.1 21.1 18 20 18H18" stroke="currentColor" stroke-width="2"/>
+                                        <path d="M6 14H18V22H6V14Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </span>
+                                Print yang Dipilih
+                            </button>
+                            <button type="button" class="btn btn-light-primary" data-kt-user-table-select="cancel_selection">Cancel</button>
+                        </div>
+                        <!--end::Group actions-->
+                    </div>
+                    <!--end::Card toolbar-->
+                </div>
+                <!--end::Card header-->
+
+                <div class="card-body py-4">
+                    <table class="table table-striped table-row-bordered gy-5 gs-7 border rounded w-100" id="plan-table">
+                        <thead>
+                            <tr class="text-start text-muted fw-bolder fs-7 gs-0">
+                                <th class="text-center w-15px">
+                                    <div class="form-check form-check-sm form-check-custom form-check-solid">
+                                        <input class="form-check-input" type="checkbox" data-kt-check="true" data-kt-check-target="#plan-table .form-check-input" value="1" />
+                                    </div>
+                                </th>
+                                <th class="text-center">#</th>
+                                <th class="text-center">Action</th>
+                                <th class="text-center">Tgl SPK</th>
+                                <th class="text-center">Kode</th>
+                                <th class="text-center">Tipe SPK</th>
+                                <th class="text-center">Total Qty</th>
+                                <th class="text-center">Total Harga (Hpp)</th>
+                                <th class="text-center">Tanggal yang direncanakan</th>
+                                <th class="text-center">Status</th>
+                                <th class="text-center">Note</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+
+            </div>
+            <!--end::Card-->
+        </div>
+        <!--end::Container-->
+    </div>
+    <!--end::Post-->
+</div>
+
+@endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    "use strict";
+
+    var KTDatatablesButtons = function() {
+        // Shared variables
+        var table;
+        var datatable;
+        var toolbarBase;
+        var toolbarSelected;
+        var selectedCount;
+
+        const initDatatable = function() {
+            datatable = $('#plan-table').DataTable({
+                processing: true,
+                serverSide: true,
+                scrollX: true,
+                ajax: {
+                    url: "{{ route('planmanufaktureB.index') }}",
+                    error: function(xhr, error, code) {
+                        console.error('DataTable Error:', error);
+                        Swal.fire({
+                            text: "Gagal memuat data. Silakan refresh halaman.",
+                            icon: "error",
+                            buttonsStyling: false,
+                            confirmButtonText: "Ok",
+                            customClass: {
+                                confirmButton: "btn fw-bold btn-primary"
+                            }
+                        });
+                    }
+                },
+                columns: [
+                    {
+                        data: 'checkbox',
+                        name: 'checkbox',
+                        orderable: false,
+                        searchable: false,
+                        className: 'text-center',
+                        width: '40px',
+                        render: function(data, type, row) {
+                            return `<div class="form-check form-check-sm form-check-custom form-check-solid">
+                                        <input class="form-check-input row-checkbox" type="checkbox" 
+                                            value="${row.id}" 
+                                            data-status="${row.status_raw || ''}" 
+                                            data-code="${row.code || ''}" />
+                                    </div>`;
+                        }
+                    },
+                    {
+                        data: 'DT_RowIndex',
+                        name: 'DT_RowIndex',
+                        orderable: false,
+                        searchable: false,
+                        className: 'text-center',
+                        width: '60px'
+                    },
+                    {
+                        data: 'action',
+                        name: 'action',
+                        orderable: false,
+                        searchable: false,
+                        className: 'text-center',
+                        width: '100px'
+                    },
+                    {
+                        data: 'date',
+                        name: 'date',
+                        className: 'text-center'
+                    },
+                    {
+                        data: 'code',
+                        name: 'code',
+                        className: 'text-center'
+                    },
+                    {
+                        data: 'type',
+                        name: 'type',
+                        className: 'text-center',
+                        render: function(data, type, row) {
+                            return data || '-';
+                        }
+                    },
+                    {
+                        data: 'total_qty',
+                        name: 'total_qty',
+                        className: 'text-center',
+                        render: function(data) {
+                            return data;
+                        }
+                    },
+                    {
+                        data: 'total_hpp',
+                        name: 'total_hpp',
+                        className: 'text-center'
+                    },
+                    {
+                        data: 'planned_date',
+                        name: 'planned_date',
+                        className: 'text-center'
+                    },
+                    {
+                        data: 'status',
+                        name: 'status',
+                        className: 'text-center',
+                        render: function(data, type, row) {
+                            return data || '-';
+                        }
+                    },
+                    {
+                        data: 'note',
+                        name: 'note',
+                        className: 'text-center',
+                        render: function(data, type, row) {
+                            return data ? `<span title="${data}">${data.length > 50 ? data.substring(0, 50) + '...' : data}</span>` : '-';
+                        }
+                    }
+                ],
+                "info": false,
+                'order': [[3, 'desc']], // Order by date descending
+                'pageLength': 10,
+                'language': {
+                    'processing': 'Memuat data...',
+                    'lengthMenu': 'Tampilkan _MENU_ data per halaman',
+                    'zeroRecords': 'Data tidak ditemukan',
+                    'info': 'Menampilkan _START_ sampai _END_ dari _TOTAL_ data',
+                    'infoEmpty': 'Menampilkan 0 sampai 0 dari 0 data',
+                    'infoFiltered': '(disaring dari _MAX_ total data)',
+                    'search': 'Cari:',
+                    'paginate': {
+                        'first': 'Pertama',
+                        'last': 'Terakhir',
+                        'next': 'Selanjutnya',
+                        'previous': 'Sebelumnya'
+                    }
+                }
+            });
+
+            // Event handlers
+            datatable.on('draw', function() {
+                initToggleToolbar();
+                toggleToolbars();
+                handleDeleteRows();
+                if (typeof KTMenu !== 'undefined') {
+                    KTMenu.createInstances();
+                }
+            });
+
+            datatable.on('error.dt', function(e, settings, techNote, message) {
+                console.error('DataTables error:', message);
+            });
+
+            // Store reference to table DOM element
+            table = document.querySelector('#plan-table');
+        }
+
+        // Init toggle toolbar
+        const initToggleToolbar = function() {
+            // Define variables
+            toolbarBase = document.querySelector('[data-kt-user-table-toolbar="base"]');
+            toolbarSelected = document.querySelector('[data-kt-user-table-toolbar="selected"]');
+            selectedCount = document.querySelector('[data-kt-user-table-select="selected_count"]');
+
+            if (!toolbarBase || !toolbarSelected || !selectedCount) {
+                console.warn('Toolbar elements not found');
+                return;
+            }
+
+            // Select all checkboxes
+            const allCheckboxes = table.querySelectorAll('tbody [type="checkbox"]');
+
+            // Select elements
+            const deleteSelected = document.querySelector('[data-kt-user-table-select="bulk_reject"]');
+            const approveSelected = document.querySelector('[data-kt-user-table-select="bulk_approve"]');
+            const printSelected = document.querySelector('[data-kt-user-table-select="bulk_print"]');
+            const cancelSelection = document.querySelector('[data-kt-user-table-select="cancel_selection"]');
+
+            // Toggle delete selected toolbar
+            allCheckboxes.forEach(c => {
+                // Remove existing event listeners to prevent duplicates
+                c.removeEventListener('click', handleCheckboxClick);
+                c.addEventListener('click', handleCheckboxClick);
+            });
+
+            // Bulk approve action
+            if (approveSelected) {
+                approveSelected.removeEventListener('click', handleBulkApprove);
+                approveSelected.addEventListener('click', handleBulkApprove);
+            }
+
+            // Bulk reject action
+            if (deleteSelected) {
+                deleteSelected.removeEventListener('click', handleBulkReject);
+                deleteSelected.addEventListener('click', handleBulkReject);
+            }
+
+            // Bulk print action
+            if (printSelected) {
+                printSelected.removeEventListener('click', handleBulkPrint);
+                printSelected.addEventListener('click', handleBulkPrint);
+            }
+
+            // Cancel selection
+            if (cancelSelection) {
+                cancelSelection.removeEventListener('click', handleCancelSelection);
+                cancelSelection.addEventListener('click', handleCancelSelection);
+            }
+        }
+
+        // Event handlers as separate functions to prevent memory leaks
+        const handleCheckboxClick = function() {
+            setTimeout(function() {
+                toggleToolbars();
+            }, 50);
+        }
+
+        const handleBulkApprove = function() {
+            const selectedIds = getSelectedIds();
+            const selectedItems = getSelectedIdsWithStatus();
+            
+            // Check if any items can be approved
+            const approvableItems = selectedItems.filter(item => 
+                item.status === 'pending' || item.status === 'draft'
+            );
+            
+            if (selectedIds.length === 0) {
+                showAlert('warning', 'Pilih minimal satu item untuk disetujui!');
+                return;
+            }
+            
+            if (approvableItems.length === 0) {
+                showAlert('warning', 'Tidak ada item yang dapat disetujui dari pilihan Anda!');
+                return;
+            }
+            
+            if (approvableItems.length < selectedItems.length) {
+                Swal.fire({
+                    text: `Hanya ${approvableItems.length} dari ${selectedItems.length} item yang dapat disetujui. Lanjutkan?`,
+                    icon: "warning",
+                    showCancelButton: true,
+                    buttonsStyling: false,
+                    confirmButtonText: "Ya, Lanjutkan!",
+                    cancelButtonText: "Batal",
+                    customClass: {
+                        confirmButton: "btn fw-bold btn-success",
+                        cancelButton: "btn fw-bold btn-active-light-primary"
+                    }
+                }).then(function(result) {
+                    if (result.value) {
+                        bulkApprove(approvableItems.map(item => item.id));
+                    }
+                });
+            } else {
+                bulkApprove(selectedIds);
+            }
+        }
+
+        const handleBulkReject = function() {
+            const selectedIds = getSelectedIds();
+            if (selectedIds.length > 0) {
+                bulkReject(selectedIds);
+            } else {
+                showAlert('warning', 'Pilih minimal satu item untuk ditolak!');
+            }
+        }
+
+        const handleBulkPrint = function() {
+            const selectedItems = getSelectedIdsWithStatus();
+            const completedItems = selectedItems.filter(item => item.status === 'completed');
+            
+            if (selectedItems.length === 0) {
+                showAlert('warning', 'Pilih minimal satu item untuk dicetak!');
+                return;
+            }
+            
+            if (completedItems.length === 0) {
+                showAlert('warning', "Tidak ada item dengan status 'Completed' yang dipilih untuk dicetak!");
+                return;
+            }
+
+            if (completedItems.length < selectedItems.length) {
+                Swal.fire({
+                    text: `Hanya ${completedItems.length} dari ${selectedItems.length} item yang dapat dicetak (status harus 'Completed'). Lanjutkan?`,
+                    icon: "warning",
+                    showCancelButton: true,
+                    buttonsStyling: false,
+                    confirmButtonText: "Ya, Lanjutkan!",
+                    cancelButtonText: "Batal",
+                    customClass: {
+                        confirmButton: "btn fw-bold btn-info",
+                        cancelButton: "btn fw-bold btn-active-light-primary"
+                    }
+                }).then(function(result) {
+                    if (result.value) {
+                        bulkPrint(completedItems.map(item => item.id));
+                    }
+                });
+            } else {
+                bulkPrint(completedItems.map(item => item.id));
+            }
+        }
+
+        const handleCancelSelection = function() {
+            resetSelection();
+        }
+
+        // Toggle toolbars
+        const toggleToolbars = function() {
+            if (!toolbarBase || !toolbarSelected || !selectedCount) {
+                return;
+            }
+
+            // Select refreshed checkbox DOM elements 
+            const allCheckboxes = document.querySelectorAll('#plan-table tbody .row-checkbox');
+            let checkedState = false;
+            let count = 0;
+
+            // Count checked boxes
+            allCheckboxes.forEach(c => {
+                if (c.checked) {
+                    checkedState = true;
+                    count++;
+                }
+            });
+
+            // Toggle toolbars
+            if (checkedState) {
+                selectedCount.innerHTML = count;
+                toolbarBase.classList.add('d-none');
+                toolbarSelected.classList.remove('d-none');
+            } else {
+                toolbarBase.classList.remove('d-none');
+                toolbarSelected.classList.add('d-none');
+            }
+        }
+
+        // Get selected IDs
+        const getSelectedIds = function() {
+            const checkboxes = document.querySelectorAll('#plan-table tbody .row-checkbox:checked');
+            const ids = [];
+            checkboxes.forEach(checkbox => {
+                ids.push(checkbox.value);
+            });
+            return ids;
+        }
+
+        // Get selected IDs with status
+        const getSelectedIdsWithStatus = function() {
+            const checkboxes = document.querySelectorAll('#plan-table tbody .row-checkbox:checked');
+            const items = [];
+            checkboxes.forEach(checkbox => {
+                items.push({
+                    id: checkbox.value,
+                    status: checkbox.getAttribute('data-status'),
+                    code: checkbox.getAttribute('data-code')
+                });
+            });
+            return items;
+        }
+
+        // Helper function to show alerts
+        const showAlert = function(type, message) {
+            const iconType = type === 'warning' ? 'warning' : type === 'error' ? 'error' : 'info';
+            Swal.fire({
+                text: message,
+                icon: iconType,
+                buttonsStyling: false,
+                confirmButtonText: "Ok, mengerti!",
+                customClass: {
+                    confirmButton: "btn fw-bold btn-primary"
+                }
+            });
+        }
+
+        // Bulk print function with enhanced error handling
+        const bulkPrint = function(ids) {
+            if (ids.length === 0) {
+                return;
+            }
+
+            // Show loading
+            Swal.fire({
+                text: `Memproses ${ids.length} SPK untuk dicetak...`,
+                icon: "info",
+                showConfirmButton: false,
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // Send AJAX request to bulk print endpoint
+            fetch("{{ route('admin.planmanufaktureB.bulk-print') }}", {
+            // fetch("{{ route('admin.planmanufaktureB.bulk-print-combine') }}", {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    ids: ids
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                Swal.close();
+                
+                if (data.success) {
+                    if (data.pdf_url) {
+                        // Single PDF URL untuk bulk print
+                        const printWindow = window.open(data.pdf_url, '_blank');
+                        if (printWindow) {
+                            showAlert('success', data.message || "SPK berhasil disiapkan untuk dicetak!");
+                            resetSelection();
+                        } else {
+                            showAlert('warning', "PDF berhasil disiapkan, tetapi popup blocker menghalangi pembukaan jendela baru. Silakan buka link berikut: " + data.pdf_url);
+                            resetSelection();
+                        }
+                    } else if (data.pdf_urls && data.pdf_urls.length > 0) {
+                        // Fallback untuk multiple PDF URLs (jika masih menggunakan cara lama)
+                        handleMultiplePdfPrint(data.pdf_urls);
+                    } else {
+                        showAlert('success', data.message || "SPK berhasil disiapkan untuk dicetak!");
+                        resetSelection();
+                    }
+                } else {
+                    showAlert('error', data.message || "Gagal memproses SPK untuk dicetak!");
+                }
+            })
+            .catch(error => {
+                console.error('Print Error:', error);
+                Swal.close();
+                showAlert('error', `Terjadi kesalahan saat memproses permintaan cetak: ${error.message}`);
+            });
+        }
+
+        // Handle multiple PDF printing
+        const handleMultiplePdfPrint = function(pdfUrls) {
+            const totalPdfs = pdfUrls.length;
+            
+            Swal.fire({
+                text: `Akan membuka ${totalPdfs} jendela PDF. Pastikan popup blocker tidak aktif. Lanjutkan?`,
+                icon: "question",
+                showCancelButton: true,
+                buttonsStyling: false,
+                confirmButtonText: "Ya, Buka PDF!",
+                cancelButtonText: "Batal",
+                customClass: {
+                    confirmButton: "btn fw-bold btn-info",
+                    cancelButton: "btn fw-bold btn-active-light-primary"
+                }
+            }).then(function(result) {
+                if (result.value) {
+                    let openedWindows = 0;
+                    
+                    pdfUrls.forEach((pdfData, index) => {
+                        setTimeout(() => {
+                            try {
+                                const newWindow = window.open(pdfData.url, '_blank');
+                                if (newWindow) {
+                                    openedWindows++;
+                                } else {
+                                    console.warn('Popup blocked for:', pdfData.url);
+                                }
+                                
+                                // Show success message after last PDF
+                                if (index === totalPdfs - 1) {
+                                    setTimeout(() => {
+                                        showAlert('success', `${openedWindows} dari ${totalPdfs} SPK berhasil dibuka untuk dicetak!`);
+                                        resetSelection();
+                                    }, 1000);
+                                }
+                            } catch (error) {
+                                console.error('Error opening PDF:', error);
+                            }
+                        }, index * 500); // Reduced delay to 500ms
+                    });
+                }
+            });
+        }
+
+        // Helper function to reset selection
+        const resetSelection = function() {
+            const allCheckboxes = document.querySelectorAll('#plan-table tbody .row-checkbox');
+            allCheckboxes.forEach(c => c.checked = false);
+            
+            const masterCheckbox = document.querySelector('[data-kt-check="true"]');
+            if (masterCheckbox) {
+                masterCheckbox.checked = false;
+                masterCheckbox.indeterminate = false;
+            }
+            
+            toggleToolbars();
+        }
+
+        // Enhanced bulk approve function
+        const bulkApprove = function(ids) {
+            Swal.fire({
+                text: `Apakah Anda yakin akan menyetujui ${ids.length} item yang dipilih?`,
+                icon: "warning",
+                showCancelButton: true,
+                buttonsStyling: false,
+                confirmButtonText: "Ya, Setujui!",
+                cancelButtonText: "Batal",
+                customClass: {
+                    confirmButton: "btn fw-bold btn-success",
+                    cancelButton: "btn fw-bold btn-active-light-primary"
+                }
+            }).then(function(result) {
+                if (result.value) {
+                    performBulkAction("{{ route('planmanufaktureB.bulk-approve') }}", ids, 'approve');
+                }
+            });
+        }
+
+        // Enhanced bulk reject function
+        const bulkReject = function(ids) {
+            Swal.fire({
+                text: `Apakah Anda yakin akan menolak ${ids.length} item yang dipilih?`,
+                icon: "warning",
+                showCancelButton: true,
+                buttonsStyling: false,
+                confirmButtonText: "Ya, Tolak!",
+                cancelButtonText: "Batal",
+                customClass: {
+                    confirmButton: "btn fw-bold btn-danger",
+                    cancelButton: "btn fw-bold btn-active-light-primary"
+                }
+            }).then(function(result) {
+                if (result.value) {
+                    performBulkAction("{{ route('planmanufaktureB.bulk-reject') }}", ids, 'reject');
+                }
+            });
+        }
+
+        // Generic bulk action function
+        const performBulkAction = function(url, ids, action) {
+            // Show loading
+            Swal.fire({
+                text: `Memproses ${ids.length} item...`,
+                icon: "info",
+                showConfirmButton: false,
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    ids: ids
+                })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                Swal.close();
+                if (data.success) {
+                    showAlert('success', data.message || `Items berhasil ${action === 'approve' ? 'disetujui' : 'ditolak'}!`);
+                    datatable.ajax.reload();
+                    resetSelection();
+                } else {
+                    showAlert('error', data.message || `Gagal ${action === 'approve' ? 'menyetujui' : 'menolak'} items!`);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.close();
+                showAlert('error', "Terjadi kesalahan saat memproses permintaan!");
+            });
+        }
+
+        // Hook export buttons
+        const exportButtons = () => {
+            const documentTitle = 'Plan Manufacture Report';
+            var buttons = new $.fn.dataTable.Buttons(table, {
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        title: documentTitle,
+                        exportOptions: {
+                            columns: [1, 3, 4, 5, 6, 7, 8, 9, 10] // Exclude checkbox and action columns
+                        }
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        title: documentTitle,
+                        exportOptions: {
+                            columns: [1, 3, 4, 5, 6, 7, 8, 9, 10]
+                        }
+                    },
+                    {
+                        extend: 'csvHtml5',
+                        title: documentTitle,
+                        exportOptions: {
+                            columns: [1, 3, 4, 5, 6, 7, 8, 9, 10]
+                        }
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        title: documentTitle,
+                        exportOptions: {
+                            columns: [1, 3, 4, 5, 6, 7, 8, 9, 10]
+                        }
+                    }
+                ]
+            }).container().appendTo($('#plan-table_export'));
+
+            const exportButtons = document.querySelectorAll('#plan-table_export_menu [data-kt-export]');
+            exportButtons.forEach(exportButton => {
+                exportButton.addEventListener('click', e => {
+                    e.preventDefault();
+                    const exportValue = e.target.getAttribute('data-kt-export');
+                    const target = document.querySelector('.dt-buttons .buttons-' + exportValue);
+                    if (target) {
+                        target.click();
+                    }
+                });
+            });
+        }
+
+        // Enhanced search function
+        const handleSearchDatatable = () => {
+            const filterSearch = document.querySelector('[data-kt-filter="search"]');
+            if (filterSearch) {
+                let searchTimeout;
+                filterSearch.addEventListener('keyup', function(e) {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        datatable.search(e.target.value).draw();
+                    }, 500); // Debounce search
+                });
+            }
+        }
+
+        // Enhanced delete single row function
+        const handleDeleteRows = () => {
+            const deleteButtons = document.querySelectorAll('[data-kt-users-table-filter="delete_row"]');
+
+            deleteButtons.forEach(d => {
+                d.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const parent = e.target.closest('tr');
+                    const itemCode = parent.querySelector('[data-code]')?.getAttribute('data-code') || 'Item';
+
+                    Swal.fire({
+                        text: `Apakah Anda yakin akan menghapus ${itemCode}?`,
+                        icon: "warning",
+                        showCancelButton: true,
+                        buttonsStyling: false,
+                        confirmButtonText: "Ya, Hapus!",
+                        cancelButtonText: "Batal",
+                        customClass: {
+                            confirmButton: "btn fw-bold btn-danger",
+                            cancelButton: "btn fw-bold btn-active-light-primary"
+                        }
+                    }).then(function(result) {
+                        if (result.value) {
+                            // Add your delete logic here
+                            showAlert('success', `${itemCode} berhasil dihapus!`);
+                            datatable.ajax.reload();
+                        }
+                    });
+                });
+            });
+        }
+
+        // Enhanced master checkbox handling
+        const handleMasterCheckbox = () => {
+            const masterCheckbox = document.querySelector('[data-kt-check="true"]');
+            
+            if (masterCheckbox) {
+                masterCheckbox.addEventListener('change', function() {
+                    const checkboxes = document.querySelectorAll('#plan-table tbody .row-checkbox');
+                    checkboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                    toggleToolbars();
+                });
+            }
+        }
+
+        // Public methods
+        return {
+            init: function() {
+                initDatatable();
+                handleSearchDatatable();
+                exportButtons();
+                handleMasterCheckbox();
+            },
+            reload: function() {
+                if (datatable) {
+                    datatable.ajax.reload();
+                }
+            },
+            resetSelection: resetSelection
+        }
+    }();
+
+    // Initialize with proper error handling
+    const initializeDataTable = function() {
+        try {
+            if (typeof KTUtil !== 'undefined') {
+                KTUtil.onDOMContentLoaded(function() {
+                    KTDatatablesButtons.init();
+                });
+            } else if (typeof $ !== 'undefined') {
+                $(document).ready(function() {
+                    KTDatatablesButtons.init();
+                });
+            } else {
+                // Fallback for vanilla JS
+                KTDatatablesButtons.init();
+            }
+        } catch (error) {
+            console.error('Error initializing DataTable:', error);
+        }
+    };
+
+    // Initialize
+    initializeDataTable();
+
+    // Make it globally accessible if needed
+    window.KTDatatablesButtons = KTDatatablesButtons;
+});
+</script>
+
+<script src="https://cdn.datatables.net/1.10.25/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.10.25/js/dataTables.bootstrap4.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.7.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.7.1/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/1.7.1/js/buttons.print.min.js"></script>
+@endpush
